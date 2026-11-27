@@ -1,31 +1,29 @@
-# World Layoffs Data Cleaning Project using SQL
+# Global Layoffs Data Cleaning and Analysis
 
-## Project Overview
-The objective of this project is to clean and transform a raw dataset of layoffs to make it ready for exploratory data analysis (EDA). Using MySQL, I performed various data cleaning techniques to ensure data integrity, handle inconsistencies, and optimize the dataset for further analysis.
+This MySQL project turns a raw company layoffs dataset into a cleaned table, then uses SQL to explore how reported layoffs vary by company, industry, country, and time.
 
-## Tools & Technologies Used
-- **Database:** MySQL
-- **Tool:** MySQL Workbench
-- **Language:** SQL
+## Project files
 
-##  Data Cleaning Steps
-To ensure the dataset is reliable, I followed these key steps:
-1. **Creating a Staging Environment:** I created a `layoffs_staging` table to perform all cleaning operations, ensuring the original raw data remains untouched as a backup.
-2. **Removing Duplicates:** Using the `ROW_NUMBER()` window function partitioned by key columns, I identified and removed duplicate records.
-3. **Standardizing Data:**
-   - Trimmed unwanted spaces from strings.
-   - Standardized industry names (e.g., merging different variations of 'Crypto' into one standard name).
-   - Fixed naming inconsistencies in the country column.
-5. **Time-Series Formatting:** Converted the `date` column from a text format to a proper SQL `DATE` format using the `STR_TO_DATE` function to enable time-based analysis.
-6. **Handling Null and Empty Values:**
-   - Populated missing industry values based on other records from the same company.
-   - Removed rows where both `total_laid_off` and `percentage_laid_off` were NULL, as they were not useful for analysis.
-9. **Final Cleanup:** Dropped temporary columns (like `row_num`) used during the cleaning process to keep the final table clean.
+| File | Contents |
+| --- | --- |
+| [Cleaning SQL](./data_cleaning_layoffs_project.sql) | Staging, deduplication, standardization, date conversion, and missing-value handling. |
+| [Exploratory SQL](./exploratory_data_analysis%20world_layoffs%20project.sql) | Aggregations, rolling monthly totals, and company rankings by year. |
+| [Raw dataset](./layoffs.csv) | Original records used in the cleaning workflow. |
+| [Cleaned dataset](./layoffs_cleaned_data.csv) | Export of the cleaned data for inspection. |
 
-## Repository Structure
-- `data_cleaning_layoffs_project.sql`: The complete SQL script containing all the queries used for cleaning.
-- `layoffs.csv`: The original raw dataset.
-- `layoffs_cleaned_data.csv`: The final processed and cleaned dataset exported from SQL.
+## What the cleaning script does
 
-## Key Learnings
-Through this project, I gained hands-on experience in managing the data cleaning lifecycle, writing complex SQL queries, and understanding the importance of data staging and integrity in the analytical process.
+1. Copies the raw data into staging tables so the original table stays intact.
+2. Uses `ROW_NUMBER()` to identify duplicate records and removes them from the second staging table.
+3. Trims company names, standardizes industry and country values, and converts text dates to SQL dates with `STR_TO_DATE()`.
+4. Fills missing industries when another record from the same company supplies a value. Removes rows where both layoff measures are missing, then drops the temporary row-number column.
+
+## What the analysis covers
+
+- Reported layoffs by company, industry, country, year, and funding stage.
+- Monthly and cumulative totals using a common table expression and a window function.
+- Companies ranked by reported layoffs within each year using `DENSE_RANK()`.
+
+## Run order in MySQL
+
+Import the raw CSV as `layoffs` in a fresh MySQL 8 schema. Keep the original date field as text so the cleaning script can convert it. Follow the cleaning script’s `layoffs_staging2` path for deduplication and skip the earlier exploratory `DELETE FROM duplicate_cte` statement. Then run the exploratory script against `layoffs_staging2`.
